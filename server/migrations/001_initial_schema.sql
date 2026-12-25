@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS candidates (
   email TEXT NOT NULL UNIQUE,
   phone TEXT DEFAULT '',
   location TEXT NOT NULL,
-  current_role TEXT DEFAULT '',
+  "current_role" TEXT DEFAULT '',
   department TEXT NOT NULL,
   experience_years DOUBLE PRECISION NOT NULL DEFAULT 0,
   education TEXT DEFAULT '',

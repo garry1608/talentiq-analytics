@@ -239,7 +239,7 @@ app.get(
     if (!q) return res.json({ candidates: [], jobs: [], companies: [] });
     const like = `%${q}%`;
     const candidates = await queryAll(
-      `SELECT id, name, current_role, department FROM candidates WHERE LOWER(name) LIKE ? OR LOWER(current_role) LIKE ? OR LOWER(skills_json) LIKE ? LIMIT 5`,
+      `SELECT id, name, "current_role", department FROM candidates WHERE LOWER(name) LIKE ? OR LOWER("current_role") LIKE ? OR LOWER(skills_json) LIKE ? LIMIT 5`,
       [like, like, like]
     );
     const jobs = await queryAll(
@@ -508,7 +508,7 @@ app.post(
       : String(b.skills || '').split(',').map((s) => s.trim()).filter(Boolean);
     try {
       const r = await execute(
-        `INSERT INTO candidates (name, email, phone, location, current_role, department, experience_years, education, skills_json, resume_text, source, expected_salary, rating, status, created_at)
+        `INSERT INTO candidates (name, email, phone, location, "current_role", department, experience_years, education, skills_json, resume_text, source, expected_salary, rating, status, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           b.name.trim(),
@@ -551,7 +551,7 @@ app.put(
         ? JSON.stringify(Array.isArray(b.skills) ? b.skills : String(b.skills).split(',').map((s) => s.trim()).filter(Boolean))
         : ex.skills_json;
     await execute(
-      `UPDATE candidates SET name=?, email=?, phone=?, location=?, current_role=?, department=?, experience_years=?, education=?, skills_json=?, resume_text=?, source=?, expected_salary=?, rating=?, status=?
+      `UPDATE candidates SET name=?, email=?, phone=?, location=?, "current_role"=?, department=?, experience_years=?, education=?, skills_json=?, resume_text=?, source=?, expected_salary=?, rating=?, status=?
        WHERE id=?`,
       [
         b.name ?? ex.name,
@@ -598,7 +598,7 @@ app.get(
   requireAuth,
   wrap(async (_req, res) => {
     const rows = await queryAll(`
-      SELECT a.*, cand.name as candidate_name, cand.email as candidate_email, cand.current_role,
+      SELECT a.*, cand.name as candidate_name, cand.email as candidate_email, cand."current_role",
              cand.experience_years, cand.source, cand.skills_json as candidate_skills_json,
              j.title as job_title, j.department, j.company_id, c.name as company_name
       FROM applications a
@@ -703,7 +703,7 @@ app.post(
 
     if (reportKey === 'candidates') {
       reportName = 'Candidate Pipeline Roster';
-      rows = await queryAll('SELECT id, name, email, department, current_role, experience_years, location, source, expected_salary, rating, status FROM candidates');
+      rows = await queryAll('SELECT id, name, email, department, "current_role", experience_years, location, source, expected_salary, rating, status FROM candidates');
       if (department && department !== 'All') rows = rows.filter((r) => r.department === department);
     } else if (reportKey === 'skill-gaps') {
       reportName = 'Skill Gap Assessment';
@@ -783,8 +783,8 @@ app.post(
       }
     } else {
       const sql = isPg
-        ? `INSERT INTO candidates (name, email, location, current_role, department, experience_years, skills_json, source, expected_salary, rating, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 4.0, 'Active', ?) ON CONFLICT (email) DO NOTHING`
-        : `INSERT OR IGNORE INTO candidates (name, email, location, current_role, department, experience_years, skills_json, source, expected_salary, rating, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 4.0, 'Active', ?)`;
+        ? `INSERT INTO candidates (name, email, location, "current_role", department, experience_years, skills_json, source, expected_salary, rating, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 4.0, 'Active', ?) ON CONFLICT (email) DO NOTHING`
+        : `INSERT OR IGNORE INTO candidates (name, email, location, "current_role", department, experience_years, skills_json, source, expected_salary, rating, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 4.0, 'Active', ?)`;
       for (const r of rows) {
         if (!r.name || !r.email) { failed++; continue; }
         const skills = String(r.skills || '').split(/[;|,]/).map((s) => s.trim()).filter(Boolean);

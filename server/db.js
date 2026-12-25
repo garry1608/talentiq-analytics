@@ -209,7 +209,7 @@ function initSqliteSchema(db) {
       email TEXT NOT NULL UNIQUE,
       phone TEXT DEFAULT '',
       location TEXT NOT NULL,
-      current_role TEXT DEFAULT '',
+      "current_role" TEXT DEFAULT '',
       department TEXT NOT NULL,
       experience_years REAL NOT NULL DEFAULT 0,
       education TEXT DEFAULT '',
@@ -479,7 +479,7 @@ async function seedDomainData() {
     const resumeText = `${name} — ${role}\nLocation: ${location}\nEducation: ${edu}\nExperience: ${exp} years\nCore Skills: ${skills.join(', ')}\n\nSummary: Results-driven ${role.toLowerCase()} with ${exp} years delivering measurable outcomes across ${dept.toLowerCase()} initiatives. Experienced with ${skills.slice(0, 3).join(', ')} and cross-functional stakeholder alignment.`;
     const status = idx % 13 === 0 ? 'Archived' : idx % 5 === 0 ? 'Interviewing' : 'Active';
     const r = await execute(
-      `INSERT INTO candidates (name, email, phone, location, current_role, department, experience_years, education, skills_json, resume_text, source, expected_salary, rating, status, created_at)
+      `INSERT INTO candidates (name, email, phone, location, "current_role", department, experience_years, education, skills_json, resume_text, source, expected_salary, rating, status, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [name, email, phone, location, role, dept, exp, edu, JSON.stringify(skills), resumeText, source, salary, rating, status, createdAt],
       { returnId: true }
