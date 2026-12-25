@@ -38,11 +38,7 @@
 
 | Resource | URL | Notes |
 |---|---|---|
-| **Live Application (Frontend)** | [https://talentiq-analytics.vercel.app/](https://talentiq-analytics.vercel.app/) | React 18 SPA hosted on Vercel with SPA rewrites and security headers |
-| **Backend API (Production)** | [https://talentiq-analytics-api.onrender.com](https://talentiq-analytics-api.onrender.com) | Node.js / Express REST API hosted on Render (`singapore` region) |
-| **API Health Endpoint** | [https://talentiq-analytics-api.onrender.com/api/health](https://talentiq-analytics-api.onrender.com/api/health) | Returns live service status, active DB driver, and query latency |
-| **Public Preview Endpoint** | [https://talentiq-analytics-api.onrender.com/api/public/preview](https://talentiq-analytics-api.onrender.com/api/public/preview) | Unauthenticated aggregate preview KPIs and charts for the landing page |
-| **GitHub Repository** | [https://github.com/garry1608/talentiq-analytics](https://github.com/garry1608/talentiq-analytics) | Full-stack source code, SQL migration, and Render/Vercel blueprints |
+| **Live Application** | [https://talentiq-analytics.vercel.app/](https://talentiq-analytics.vercel.app/) | React 18 SPA hosted on Vercel with SPA rewrites and security headers |
 
 > **Cold-start note:** The backend runs on Render's free tier, which spins down after ~15 minutes of inactivity. The very first request after an idle period may take 30–50 seconds to wake the service and Neon PostgreSQL compute.
 >
