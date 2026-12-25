@@ -10,6 +10,7 @@ interface CopilotAnswer {
   answer: string;
   metrics?: { label: string; value: string }[];
   table?: { columns: string[]; rows: string[][] };
+  suggestions?: string[];
   sourceNote?: string;
 }
 
@@ -42,9 +43,13 @@ export function CopilotPage() {
     setInput('');
     setLoading(true);
     try {
+      const historyPayload = messages.slice(-8).map((m) => ({
+        role: m.role,
+        text: m.role === 'user' ? m.text || '' : m.data?.answer || '',
+      }));
       const data = await apiFetch<CopilotAnswer>('/api/copilot/ask', {
         method: 'POST',
-        body: JSON.stringify({ question: q }),
+        body: JSON.stringify({ question: q, history: historyPayload }),
       });
       setMessages((prev) => [...prev, { id: Date.now() + 1, role: 'assistant', data }]);
       setTimeout(() => endRef.current?.scrollIntoView({ behavior: 'smooth' }), 60);
@@ -140,6 +145,22 @@ export function CopilotPage() {
                       </div>
                     )}
 
+                    {msg.data?.suggestions && msg.data.suggestions.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {msg.data.suggestions.map((s) => (
+                          <button
+                            key={s}
+                            type="button"
+                            onClick={() => ask(s)}
+                            disabled={loading}
+                            className="rounded-[4px] border border-line bg-surface px-2.5 py-1 text-[11px] text-ink-2 hover:text-ink hover:border-[#252628] dark:hover:border-[#83BD99] transition-colors disabled:opacity-50"
+                          >
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
                     {msg.data?.sourceNote && (
                       <p className="text-[11px] text-ink-muted border-t border-line pt-2.5">
                         {msg.data.sourceNote}
@@ -153,7 +174,7 @@ export function CopilotPage() {
           {loading && (
             <div className="flex justify-start">
               <div className="rounded-[6px] border border-line bg-bg px-4 py-3 text-xs text-ink-muted">
-                Querying live SQLite metrics…
+                Thinking with live database context…
               </div>
             </div>
           )}

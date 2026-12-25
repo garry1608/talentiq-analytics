@@ -675,11 +675,14 @@ app.post(
   '/api/copilot/ask',
   requireAuth,
   wrap(async (req, res) => {
-    const { question } = req.body || {};
+    const { question, history } = req.body || {};
     if (!question || !String(question).trim()) {
       return res.status(400).json({ error: 'Please enter an analytics question.' });
     }
-    const response = await answerCopilotQuery(question);
+    const response = await answerCopilotQuery(question, {
+      history: Array.isArray(history) ? history : [],
+      userName: req.user?.name || '',
+    });
     res.json(response);
   })
 );
