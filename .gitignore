@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Build output
+dist/
+build/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+!.env.frontend.example
+
+# Local SQLite databases & user files
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/*.sqlite*
+uploads/
+*.pem
+*.key
+credentials*.json
+
+# Python virtualenvs (if created locally)
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Logs & OS artifacts
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

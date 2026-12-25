@@ -1,0 +1,117 @@
+import React, { useEffect, useState } from 'react';
+import { Download, FileBarChart2 } from 'lucide-react';
+import { apiFetch } from '../lib/api';
+import { useToast } from '../lib/toast';
+import { DEPARTMENTS, downloadTextFile, formatShortDate } from '../lib/utils';
+import type { ReportHistoryItem } from '../types';
+import { Card, PageHeader } from '../components/ui/Card';
+import { Button } from '../components/ui/Button';
+import { Select } from '../components/ui/Input';
+import { Badge } from '../components/ui/Badge';
+
+const REPORT_CATALOG = [
+  { key: 'summary', title: 'Executive Recruitment Summary', desc: 'Full application ledger joined with candidates, roles, departments, match scores, and hiring cycle times.' },
+  { key: 'candidates', title: 'Candidate Pipeline Roster', desc: 'Complete talent pool directory with role, department, experience, expected compensation, and status.' },
+  { key: 'skill-gaps', title: 'Skill Gap Assessment', desc: 'Demand-versus-supply gap table, coverage percentage, and severity classification by capability.' },
+  { key: 'companies', title: 'Partner Company Performance', desc: 'Partner firm summary including active requisitions, total roles, and completed hires.' },
+  { key: 'predictive', title: 'Offer Acceptance Forecast', desc: 'Active Interview and Offer stage acceptance propensity estimates and risk labels.' },
+];
+
+export function ReportsPage() {
+  const { notify } = useToast();
+  const [format, setFormat] = useState<'CSV' | 'JSON'>('CSV');
+  const [department, setDepartment] = useState('All');
+  const [history, setHistory] = useState<ReportHistoryItem[]>([]);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+
+  const loadHistory = () => {
+    apiFetch<ReportHistoryItem[]>('/api/reports/history').then(setHistory).catch(() => {});
+  };
+
+  useEffect(() => { loadHistory(); }, []);
+
+  const exportReport = async (key: string) => {
+    setBusyKey(key);
+    try {
+      const res = await apiFetch<{ filename: string; content: string; mime: string; rowCount: number }>('/api/reports/export', {
+        method: 'POST',
+        body: JSON.stringify({ reportKey: key, format, department }),
+      });
+      downloadTextFile(res.filename, res.content, res.mime);
+      notify('Report exported', `Downloaded ${res.filename} (${res.rowCount} rows).`);
+      loadHistory();
+    } catch (err: any) {
+      notify('Export failed', err.message, 'error');
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Briefings & Exports"
+        title="Reports centre."
+        description="Generate live CSV or JSON exports directly from the database and review download history."
+        actions={
+          <div className="flex items-end gap-2.5 flex-wrap">
+            <div className="w-40">
+              <Select label="Department" value={department} onChange={(e) => setDepartment(e.target.value)} options={DEPARTMENTS.map((d) => ({ label: d === 'All' ? 'All departments' : d, value: d }))} />
+            </div>
+            <div className="w-28">
+              <Select label="Format" value={format} onChange={(e) => setFormat(e.target.value as 'CSV' | 'JSON')} options={[{ label: 'CSV', value: 'CSV' }, { label: 'JSON', value: 'JSON' }]} />
+            </div>
+          </div>
+        }
+      />
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {REPORT_CATALOG.map((r) => (
+          <Card key={r.key} className="p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <FileBarChart2 className="w-4 h-4 text-accent-text" strokeWidth={1.6} />
+                <Badge>{format}</Badge>
+              </div>
+              <h3 className="font-serif text-[23px] leading-tight text-ink">{r.title}</h3>
+              <p className="text-xs text-ink-2 mt-2 leading-relaxed">{r.desc}</p>
+            </div>
+            <Button variant="secondary" size="sm" loading={busyKey === r.key} onClick={() => exportReport(r.key)} className="w-full">
+              <Download className="w-3.5 h-3.5" /> Export {format}
+            </Button>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="overflow-hidden">
+        <div className="px-5 py-4 border-b border-line">
+          <h3 className="font-serif text-2xl text-ink">Export History</h3>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-line bg-surface-2/60 text-[10px] font-medium uppercase tracking-[0.12em] text-ink-2">
+                <th className="py-3 px-4">Report Name</th>
+                <th className="py-3 px-4">Format</th>
+                <th className="py-3 px-4 text-right">Rows</th>
+                <th className="py-3 px-4">Generated By</th>
+                <th className="py-3 px-4">Date</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {history.map((h) => (
+                <tr key={h.id} className="hover:bg-surface-2/40">
+                  <td className="py-3 px-4 font-medium text-ink">{h.report_name}</td>
+                  <td className="py-3 px-4"><Badge>{h.format}</Badge></td>
+                  <td className="py-3 px-4 text-right text-xs tabular-nums text-ink-2">{h.row_count}</td>
+                  <td className="py-3 px-4 text-xs text-ink-2">{h.generated_by}</td>
+                  <td className="py-3 px-4 text-xs text-ink-muted tabular-nums">{formatShortDate(h.created_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  );
+}
